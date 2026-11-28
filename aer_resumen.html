@@ -10,7 +10,7 @@
 <!-- Paleta del sitio: `?skin=<id>` elige otra (aer_skin.css trae las dos). -->
 <script>(function(){var s=new URLSearchParams(location.search).get('skin');if(s)document.documentElement.dataset.skin=s;})();</script>
 <link rel="stylesheet" href="aer_skin.css">
-<link rel="stylesheet" href="aer.css?v=20261128s">
+<link rel="stylesheet" href="aer.css?v=20261128t">
 </head>
 <body class="rresumen">
 <header class="rhead">
@@ -26,6 +26,10 @@
   <!-- Izquierda (50%): mapa SAT del trayecto, el mismo del modal del listado. -->
   <section class="rmapa">
     <div id="mmap"></div>
+    <!-- Mapa vectorial para el PDF: el canvas de MapLibre (WebGL) no se imprime. -->
+    <svg class="mapa_print" id="mapa_print" xmlns="http://www.w3.org/2000/svg"
+         viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet"
+         aria-hidden="true"></svg>
     <div class="rpie">Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a></div>
   </section>
 
@@ -54,10 +58,10 @@
 <div id="rmensaje" hidden></div>
 
 <script>window.AST_BASE = "";</script>
-<script src="aer_iconos.js?v=20261128s"></script>
-<script src="aer_resumen_base.js?v=20261128s"></script>
-<script src="ast_cielo.js?v=20261128s"></script>
-<script src="aer_mapa.js?v=20261128s"></script>
-<script src="aer_resumen.js?v=20261128s"></script>
+<script src="aer_iconos.js?v=20261128t"></script>
+<script src="aer_resumen_base.js?v=20261128t"></script>
+<script src="ast_cielo.js?v=20261128t"></script>
+<script src="aer_mapa.js?v=20261128t"></script>
+<script src="aer_resumen.js?v=20261128t"></script>
 </body>
 </html>

@@ -249,15 +249,26 @@ body.rresumen { display: flex; flex-direction: column; height: 100vh;
 .rvivo b { color: var(--acento); }
 .rpdf { font-size: 12px; }
 
-/* ---- Impresion / Guardar PDF: la ficha entera en una pagina apaisada ---- */
+/* ---- Impresion / Guardar PDF ----
+   Una sola pagina A4 apaisada (1120x780 px = la caja de la hoja a 96 dpi), con
+   el mismo diseno de la pantalla, sin los botones y con el mapa vectorial (el
+   canvas WebGL no se imprime). */
 @media print {
-  @page { size: A4 landscape; margin: 5mm; }
+  @page { size: A4 landscape; margin: 0; }
   html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body.rresumen { height: 100vh; padding: 0 4mm; overflow: hidden; }
+  body.rresumen { width: 1120px; height: 780px; padding: 0 10px; overflow: hidden; }
   .rhead_acc { display: none !important; }
-  .rhead { margin: 0 0 4px; min-height: 40px; padding: 0 4mm; }
-  main.resumen { padding-bottom: 0; gap: 6px; }
-  .rmapa, .rfov, .rdatos { border-radius: 6px; }
+  .rhead { margin: 0 0 4px; min-height: 46px; padding: 0 10px; }
+  main.resumen { padding-bottom: 4px; gap: 8px; }
+  .rmapa, .rfov, .rdatos { border-radius: 8px; break-inside: avoid; }
+  .rmapa #mmap { display: none !important; }
+  .rmapa .mapa_print { display: block; position: absolute; inset: 0;
+    width: 100%; height: 100%; }
+  .rpie { display: none; }
+  #rfit { transform: none !important; }
+  #mfov { width: 100% !important; height: auto !important; }
+  .mfovico { display: none !important; }
+  * { animation: none !important; }
 }
 main.resumen { flex: 1 1 auto; min-height: 0; display: grid;
   grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr);
@@ -267,6 +278,11 @@ main.resumen { flex: 1 1 auto; min-height: 0; display: grid;
   border-radius: var(--radio); }
 .rmapa { grid-column: 1; grid-row: 1; overflow: hidden; }
 .rmapa #mmap { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mapa_print { display: none; }
+/* Vista previa del mapa vectorial (`?print=1`): mismo encuadre que el PDF. */
+body.print .rmapa #mmap { display: none; }
+body.print .rmapa .mapa_print { display: block; position: absolute; inset: 0;
+  width: 100%; height: 100%; }
 .rpie { position: absolute; right: 8px; bottom: 5px; z-index: 2; font-size: 10px;
   color: var(--tenue); background: rgba(var(--c5-rgb, 0, 7, 2), .7);
   padding: 1px 6px; border-radius: 6px; }

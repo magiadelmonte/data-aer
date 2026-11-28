@@ -100,6 +100,96 @@ function pintarDatos(d, f){
   ]);
 }
 
+// Mapa vectorial para el PDF: el canvas de MapLibre (WebGL) no se imprime, asi
+// que se dibuja el mismo encuadre en SVG (anillos, grados, cardinales, sector
+// FOV, "Capilla del Monte" y el trayecto) y ocupa el lugar del mapa en el papel.
+function mapaPrint(f){
+  const svg = document.getElementById('mapa_print');
+  if(!svg || !f || !TRAJ) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const C = 500, RAD = 430;
+  const rings = TRAJ.rings_km || [25, 50, 65];
+  const kmax = rings[rings.length - 1] || 65;
+  const k = RAD / kmax;
+  const lat0 = TRAJ.center_lat, lon0 = TRAJ.center_lon;
+  const P = (lat, lon) => [
+    C + (lon - lon0) * 111.32 * Math.cos(lat0 * Math.PI / 180) * k,
+    C - (lat - lat0) * 110.57 * k,
+  ];
+  svg.innerHTML = '';
+  const add = (tag, at, txt) => {
+    const e = document.createElementNS(NS, tag);
+    for(const a in at) e.setAttribute(a, at[a]);
+    if(txt != null) e.textContent = txt;
+    svg.appendChild(e);
+    return e;
+  };
+
+  // Sector del FOV (mismo encuadre que el mapa de pantalla).
+  const F = TRAJ.fov;
+  if(F){
+    const rad = F.radius_km || kmax;
+    const pts = [[C, C]];
+    for(let a = F.az_min; a <= F.az_max; a += 2){
+      const q = destino(lat0, lon0, a, rad);
+      pts.push(P(q[0], q[1]));
+    }
+    add('path', {d: 'M' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' L') + ' Z',
+      fill: 'rgba(255,255,255,.14)', stroke: 'rgba(255,255,255,.45)',
+      'stroke-width': 1.2});
+  }
+  // Anillos.
+  rings.forEach((r, i) => add('circle', {cx: C, cy: C, r: r * k, fill: 'none',
+    stroke: BLANCO, 'stroke-opacity': i === rings.length - 1 ? .35 : .28,
+    'stroke-width': i === rings.length - 1 ? 1.6 : 1,
+    'stroke-dasharray': i === rings.length - 1 ? '1 6' : '14 14'}));
+  // Kilometros sobre su anillo.
+  rings.forEach(r => {
+    const q = destino(lat0, lon0, 247.5, Math.max(1, r - 2));
+    const p = P(q[0], q[1]);
+    add('text', {x: p[0].toFixed(1), y: p[1].toFixed(1), fill: GRIS,
+      'font-size': 18, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+      transform: 'rotate(' + tangente(247.5).toFixed(1) + ' ' + p[0].toFixed(1) + ' ' +
+        p[1].toFixed(1) + ')'}, r + ' km');
+  });
+  // Grados cada 10 en la vuelta exterior.
+  for(let az = 0; az < 360; az += 10){
+    const q = destino(lat0, lon0, az, kmax + 2.4);
+    const p = P(q[0], q[1]);
+    add('text', {x: p[0].toFixed(1), y: p[1].toFixed(1), fill: GRIS,
+      'font-size': 16, 'text-anchor': 'middle', 'dominant-baseline': 'middle'},
+      az + '°');
+  }
+  // Cardinales, un poco mas afuera y en blanco.
+  const CARD = {0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SO',
+                270: 'O', 315: 'NO'};
+  Object.keys(CARD).forEach(az => {
+    az = +az;
+    const q = destino(lat0, lon0, az, kmax + 2.4);
+    const p = P(q[0], q[1]);
+    add('text', {x: p[0].toFixed(1), y: p[1].toFixed(1), fill: BLANCO,
+      'font-size': 28, 'font-weight': 700, 'text-anchor': 'middle',
+      'dominant-baseline': 'middle'}, CARD[az]);
+  });
+  // Observatorio y trayecto.
+  add('text', {x: C, y: C - 12, fill: GRIS, 'font-size': 20, 'text-anchor': 'middle'},
+    'Capilla del Monte');
+  add('circle', {cx: C, cy: C, r: 4, fill: BLANCO});
+  const pts = (f.path || []).map(p => P(p[0], p[1]));
+  if(pts.length > 1){
+    add('polyline', {points: pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '),
+      fill: 'none', stroke: BLANCO, 'stroke-width': 2.4, 'stroke-dasharray': '3 7'});
+  }
+  if(pts.length){
+    const b = pts[pts.length - 1];
+    const a = pts.length > 1 ? pts[pts.length - 2] : [b[0], b[1] - 1];
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI + 90;
+    add('path', {d: 'M0 -16 L5 6 L0 2 L-5 6 Z', fill: BLANCO,
+      transform: 'translate(' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) +
+        ') rotate(' + ang.toFixed(1) + ')'});
+  }
+}
+
 // Mapa SAT: el mismo del modal (anillos, sector FOV, trayecto y avión).
 function dibujarSat(f){
   MMAP = initMapa('mmap');
@@ -197,6 +287,7 @@ function arrancar(){
     document.title = (f.callsign || 'Vuelo') + ' · Resumen | Estación de rastreo aéreo';
     // El mapa y el FOV salen con el primer JSON; los datos llegan enseguida.
     dibujarSat(f);
+    mapaPrint(f);
     pintarFovVuelo(f);
     esperarCielo();
     window.addEventListener('resize', () => {
@@ -227,5 +318,10 @@ function arrancar(){
 // `@media print` deja la ficha en una pagina apaisada sin los botones.
 const rpdf = document.getElementById('rpdf');
 if(rpdf) rpdf.addEventListener('click', () => window.print());
+
+// Vista previa del mapa vectorial sin imprimir (`?print=1`) y regeneracion antes
+// de imprimir (por si el vuelo se cargo despues del primer dibujo).
+if(Q.get('print') === '1') document.body.classList.add('print');
+window.addEventListener('beforeprint', () => { if(MACTUAL) mapaPrint(MACTUAL); });
 
 arrancar();
