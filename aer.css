@@ -232,11 +232,11 @@ footer a { color: var(--acento); }
 /* ---- Pagina de resumen del vuelo (aer_resumen.html) ---- */
 body.rresumen { display: flex; flex-direction: column; height: 100vh;
   padding: 0 16px; overflow: hidden; }
-.rhead { flex: 0 0 auto; position: relative; display: flex; align-items: center;
-  justify-content: flex-start; min-height: 60px; margin: 0 -16px 4px;
-  padding: 0 250px 0 16px; border-bottom: 0; }
-.rhead h1 { margin: 0; font-size: clamp(13px, 1.55vw, 21px); line-height: 1.2;
-  letter-spacing: 1.5px; font-weight: 700; color: var(--blanco); text-align: left; }
+.rhead { flex: 0 0 auto; position: relative; display: block; min-height: 60px;
+  margin: 0 -16px 4px; padding: 0 250px 0 16px; border-bottom: 0; }
+.rhead h1 { margin: 0; font-size: clamp(13px, 1.55vw, 21px); line-height: 60px;
+  letter-spacing: 1.5px; font-weight: 700; color: var(--blanco); text-align: left;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rhead_acc { position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
   display: flex; align-items: center; gap: 8px; }
 .rvivo, .rpdf { display: flex; flex-direction: column; align-items: center;
@@ -329,9 +329,10 @@ table.rtabla .rhora { color: var(--blanco); font-weight: 700;
   body.rresumen { width: 100%; height: 100%; padding: 0 10px; overflow: hidden;
     display: flex; flex-direction: column; }
   .rhead_acc { display: none !important; }
-  .rhead { flex: 0 0 auto; margin: 0 0 4px; min-height: 46px; padding: 0 10px;
-    justify-content: flex-start; }
-  .rhead h1 { text-align: left; }
+  .rhead { flex: 0 0 auto; display: block; margin: 0 0 4px; min-height: 46px;
+    padding: 0 10px; }
+  .rhead h1 { text-align: left; line-height: 46px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; }
   main.resumen { flex: 1 1 auto; min-height: 0; display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr); gap: 8px; padding-bottom: 6px;
