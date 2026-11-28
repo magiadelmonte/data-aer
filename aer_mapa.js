@@ -824,13 +824,14 @@ function encuadrar(modo){
       x0 = Math.min(x0, q[1]); x1 = Math.max(x1, q[1]);
       y0 = Math.min(y0, q[0]); y1 = Math.max(y1, q[0]);
     }
-    MMAP.fitBounds([[x0, y0], [x1, y1]], {padding: 34, duration: 0});
+    MMAP.fitBounds([[x0, y0], [x1, y1]], {padding: 44, duration: 0});
     return;
   }
   const dLat = (rings[2] * 1000 / 6371000) * (180 / Math.PI);
   const dLon = dLat / Math.cos(lat * Math.PI / 180);
+  // Margen para los cardinales y los grados que van fuera del anillo exterior.
   MMAP.fitBounds([[lon - dLon, lat - dLat], [lon + dLon, lat + dLat]],
-                 {padding: 30, duration: 0});   // margen para los cardinales del anillo exterior
+                 {padding: 44, duration: 0});
 }
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g,

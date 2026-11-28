@@ -47,12 +47,20 @@ function pintarDatos(d, f){
   const origen = fa.origin || {}, destino = fa.destination || {};
   const pais = d.country_name || f.country_name_spa || f.country_name_eng ||
     d.country || f.country || '';
-  const nombrePunto = p => {
-    if(!p || (!p.iata && !p.icao && !p.name)) return null;
+  // Origen/destino: hora (despegue o aterrizaje) + bandera + aeropuerto (codigo)
+  // - pais.
+  const punto = (p, hora) => {
+    if(!p || (!p.iata && !p.icao && !p.name && !p.municipality)) return null;
     const cod = p.iata || p.icao || '';
-    const nom = p.name || p.municipality || '';
-    return bandera(p.country) + (cod ? '<b>' + esc2(cod) + '</b>' : '') +
-      (nom ? ' · ' + esc2(nom) : '');
+    const nom = p.municipality || p.name || '';
+    const pais = p.country_name || p.country || '';
+    return [
+      hora ? '<span class="rhora">' + esc2(hora) + '</span> ' : '',
+      p.country ? bandera(p.country) : '',
+      esc2(nom),
+      cod ? ' <b>(' + esc2(cod) + ')</b>' : '',
+      pais ? ' - ' + esc2(pais) : '',
+    ].join('');
   };
   const modelo = ac.model
     ? (ac.manufacturer ? ac.manufacturer + ' ' + ac.model : ac.model)
@@ -89,10 +97,8 @@ function pintarDatos(d, f){
     fila('Aerolínea', fa.airline && fa.airline.name
       ? esc2(fa.airline.name) + (fa.airline.iata ? ' (' + esc2(fa.airline.iata) + ')' : '')
       : (fa.iata ? esc2(fa.iata) : null)),
-    fila('Origen', nombrePunto(origen)),
-    fila('Despegue', hhmm(fa.takeoff)),
-    fila('Destino', nombrePunto(destino)),
-    fila('Aterrizaje', hhmm(fa.landing)),
+    fila('Origen', punto(origen, hhmm(fa.takeoff))),
+    fila('Destino', punto(destino, hhmm(fa.landing))),
   ]);
 }
 
@@ -196,7 +202,7 @@ function arrancar(){
     pintarFovVuelo(f);
     esperarCielo();
     window.addEventListener('resize', () => {
-      if(MMAP) MMAP.resize();
+      if(MMAP){ MMAP.resize(); encuadrar('sat'); }
       if(f.fov_az && TRAJ.fov){
         altoFov();
         requestAnimationFrame(() => { dibujarFov(f); requestAnimationFrame(ajustarDatos); });
