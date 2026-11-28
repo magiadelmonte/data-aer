@@ -47,19 +47,17 @@ function pintarDatos(d, f){
   const origen = fa.origin || {}, destino = fa.destination || {};
   const pais = d.country_name || f.country_name_spa || f.country_name_eng ||
     d.country || f.country || '';
-  // Origen/destino: hora (despegue o aterrizaje) + bandera + aeropuerto (codigo)
-  // - pais.
+  // Origen/destino: hora (despegue o aterrizaje) + bandera + SOLO el codigo del
+  // aeropuerto + pais.
   const punto = (p, hora) => {
-    if(!p || (!p.iata && !p.icao && !p.name && !p.municipality)) return null;
+    if(!p || (!p.iata && !p.icao)) return null;
     const cod = p.iata || p.icao || '';
-    const nom = p.municipality || p.name || '';
     const pais = p.country_name || p.country || '';
     return [
       hora ? '<span class="rhora">' + esc2(hora) + '</span> ' : '',
       p.country ? bandera(p.country) : '',
-      esc2(nom),
-      cod ? ' <b>(' + esc2(cod) + ')</b>' : '',
-      pais ? ' - ' + esc2(pais) : '',
+      '<b>' + esc2(cod) + '</b>',
+      pais ? ' ' + esc2(pais) : '',
     ].join('');
   };
   const modelo = ac.model
