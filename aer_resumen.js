@@ -152,8 +152,9 @@ function mapaPrint(f){
       transform: 'rotate(' + tangente(247.5).toFixed(1) + ' ' + p[0].toFixed(1) + ' ' +
         p[1].toFixed(1) + ')'}, r + ' km');
   });
-  // Grados cada 10 en la vuelta exterior.
+  // Grados cada 10 en la vuelta exterior (sin los 4 cardinales, que van aparte).
   for(let az = 0; az < 360; az += 10){
+    if(az === 0 || az === 90 || az === 180 || az === 270) continue;
     const q = destino(lat0, lon0, az, kmax + 2.4);
     const p = P(q[0], q[1]);
     add('text', {x: p[0].toFixed(1), y: p[1].toFixed(1), fill: GRIS,
