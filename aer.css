@@ -232,13 +232,28 @@ body.rresumen { display: flex; flex-direction: column; height: 100vh;
   border-bottom: 0; }
 .rhead h1 { margin: 0; font-size: clamp(13px, 1.55vw, 21px); line-height: 1.2;
   letter-spacing: 1.5px; font-weight: 700; color: var(--blanco); text-align: center; }
-.rvivo { position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  height: 46px; padding: 0 12px; border: 1px solid var(--borde); border-radius: 10px;
-  color: var(--txt); text-decoration: none; font-size: 12px; line-height: 1.15;
-  letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
-.rvivo:hover { color: var(--blanco); border-color: var(--acento); }
+.rhead_acc { position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+  display: flex; align-items: center; gap: 8px; }
+.rvivo, .rpdf { display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: 46px; padding: 0 12px;
+  border: 1px solid var(--borde); border-radius: 10px; background: transparent;
+  color: var(--txt); text-decoration: none; font: inherit; font-size: 12px;
+  line-height: 1.15; letter-spacing: 1px; text-transform: uppercase;
+  white-space: nowrap; cursor: pointer; }
+.rvivo:hover, .rpdf:hover { color: var(--blanco); border-color: var(--acento); }
 .rvivo b { color: var(--acento); }
+.rpdf { font-size: 12px; }
+
+/* ---- Impresion / Guardar PDF: la ficha entera en una pagina apaisada ---- */
+@media print {
+  @page { size: A4 landscape; margin: 5mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.rresumen { height: 100vh; padding: 0 4mm; overflow: hidden; }
+  .rhead_acc { display: none !important; }
+  .rhead { margin: 0 0 4px; min-height: 40px; padding: 0 4mm; }
+  main.resumen { padding-bottom: 0; gap: 6px; }
+  .rmapa, .rfov, .rdatos { border-radius: 6px; }
+}
 main.resumen { flex: 1 1 auto; min-height: 0; display: grid;
   grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr);
   gap: 10px; padding-bottom: 12px; max-width: none; width: 100%; margin: 0; }

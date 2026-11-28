@@ -223,4 +223,9 @@ function arrancar(){
   }).catch(() => mensaje('No se pudieron cargar los datos del vuelo.'));
 }
 
+// Guardar PDF: dialogo de impresion del navegador (ahi se elige PDF). El CSS de
+// `@media print` deja la ficha en una pagina apaisada sin los botones.
+const rpdf = document.getElementById('rpdf');
+if(rpdf) rpdf.addEventListener('click', () => window.print());
+
 arrancar();

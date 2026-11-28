@@ -125,7 +125,7 @@ function mapLinks(f){
   // del vuelo (URL compartible: aer_resumen.html?k=<vuelo>|<inicio>).
   const res = '<a class="mlink" href="aer_resumen.html?k=' +
     encodeURIComponent(k) + '" target="_blank" rel="noopener"' +
-    ' title="Resumen del vuelo">RES</a>';
+    ' title="Ficha del vuelo">FICHA</a>';
   return sat + (f.fov_az ? link('fov', 'FOV') : '') + res;
 }
 
