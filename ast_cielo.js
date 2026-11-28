@@ -157,26 +157,51 @@ function astCieloEsNoche(iso){
   return desde <= hasta ? (t >= desde && t < hasta) : (t >= desde || t < hasta);
 }
 
-// Carga perezosa: config al abrir la página, catálogo la primera vez que hace falta.
-fetch(AST_CFG_URL, {cache: 'no-cache'})
-  .then(r => r.ok ? r.json() : null)
-  .then(c => { if(c) AST.cfg = c; })
-  .catch(() => {});
+// Carga perezosa: config al abrir la página, catálogo la primera vez que hace
+// falta. La config se reintenta: sin `noche` el cielo no se dibuja y el FOV
+// quedaba sin estrellas hasta recargar.
+let AST_CFG_TRIES = 0;
+function astCargarCfg(){
+  fetch(AST_CFG_URL, {cache: 'no-cache'})
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(c => { if(c) AST.cfg = c; })
+    .catch(() => {
+      AST_CFG_TRIES++;
+      if(AST_CFG_TRIES < 5) setTimeout(astCargarCfg, 3000);
+    });
+}
+astCargarCfg();
+
+function astAvisar(){
+  const cbs = AST.cbs; AST.cbs = [];
+  cbs.forEach(fn => { try{ fn(); }catch(e){} });
+}
 
 function astCieloCargar(listo){
   if(listo) AST.cbs.push(listo);
-  if(AST.cat || AST.pidiendo || AST.error) return AST.pidiendo;
+  // Ya está el catálogo: se avisa en el proximo tick (antes se encolaba el
+  // callback y no se llamaba nunca si `cfg` todavia no habia llegado).
+  if(AST.cat){
+    setTimeout(astAvisar, 0);
+    return null;
+  }
+  if(AST.pidiendo || AST.error) return AST.pidiendo;
   AST.pidiendo = fetch(AST_CAT_URL, {cache: 'force-cache'})
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .then(cat => {
       AST.cat = cat;
+      AST.error = false;
       if(!AST.cfg) AST.cfg = {};       // sin config no hay ventana nocturna
     })
-    .catch(() => { AST.error = true; })
+    .catch(() => {
+      // Red floja: se reintenta en la proxima llamada (no dejar sin cielo
+      // hasta recargar la pagina).
+      AST.error = true;
+      setTimeout(() => { AST.error = false; }, 4000);
+    })
     .then(() => {
       AST.pidiendo = null;
-      const cbs = AST.cbs; AST.cbs = [];
-      cbs.forEach(fn => { try{ fn(); }catch(e){} });
+      astAvisar();
     });
   return AST.pidiendo;
 }

@@ -152,7 +152,24 @@ function pintarFovVuelo(f){
   });
 }
 
+// El cielo de AST necesita config y catálogo: si la red demora, se reintenta el
+// FOV cada 700 ms hasta que estén (sin depender de un refresh de la página).
+function esperarCielo(){
+  let n = 0;
+  const tick = () => {
+    if(!MACTUAL || !MFOV_ON) return;
+    const A = window.AST;
+    if(A && A.cat && A.cfg && A.cfg.noche) return;
+    if(++n > 30) return;
+    if(TRAJ && TRAJ.fov) dibujarFov(MACTUAL);
+    setTimeout(tick, 700);
+  };
+  setTimeout(tick, 700);
+}
+
 function arrancar(){
+  // Precarga del catálogo en paralelo con los datos del vuelo.
+  if(typeof astCieloCargar === 'function') astCieloCargar();
   if(!CLAVE){
     mensaje('Falta el vuelo: abrí el resumen desde la columna Mapas del listado.');
     return;
@@ -175,6 +192,7 @@ function arrancar(){
     // El mapa y el FOV salen con el primer JSON; los datos llegan enseguida.
     dibujarSat(f);
     pintarFovVuelo(f);
+    esperarCielo();
     window.addEventListener('resize', () => {
       if(MMAP) MMAP.resize();
       if(f.fov_az && TRAJ.fov){
