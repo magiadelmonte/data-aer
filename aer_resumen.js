@@ -130,7 +130,7 @@ function ajustarDatos(){
 // datos se vean enteros, sin scroll.
 function altoFov(){
   const col = document.querySelector('.rcol');
-  FOV_MAX_ALTO = col ? Math.max(140, Math.round(col.clientHeight - 310)) : null;
+  FOV_MAX_ALTO = col ? Math.max(140, Math.round(col.clientHeight - 320)) : null;
 }
 
 // Mapa FOV: si el vuelo no cruzó el sector, queda el aviso. El dibujo en sí es
