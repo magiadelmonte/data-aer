@@ -110,6 +110,11 @@ a.ext:hover { color: var(--blanco); border-bottom-color: var(--acento); }
 td .reg { color: var(--blanco); font-weight: 600; letter-spacing: .02em; }
 td .tipo { color: var(--tenue); }
 .mlink + .mlink { margin-left: 6px; }
+/* Columna Registro: tres lugares fijos (SAT | FOV | FICHA). */
+.mapas .mslots { display: inline-grid; grid-template-columns: repeat(3, 56px);
+  gap: 6px; align-items: center; }
+.mapas .mslots .mlink { margin-left: 0; text-align: center; }
+.mapas .mslots .mhueco { display: block; }
 /* ---- Modal de trayectoria ---- */
 #modal { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; padding: 6px 16px; background: rgba(var(--c5-rgb, 0, 7, 2), .88); }
 #modal.on { display: flex; }

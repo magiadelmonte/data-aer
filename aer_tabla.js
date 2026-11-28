@@ -104,7 +104,7 @@ function tipoCell(f){
 }
 
 const HEAD = '<tr><th>Hora</th><th>Duración</th><th>Vuelo</th><th>Aeronave</th>' +
-  '<th>País</th><th>Distancia</th><th>Trayecto</th><th>Mapas</th></tr>';
+  '<th>País</th><th>Distancia</th><th>Trayecto</th><th>Registro</th></tr>';
 
 const rowKey = f => (f.callsign || f.icao24 || '') + '|' + (f.ts_start_iso || '');
 const esHoy = iso => dayKey(iso) ===
@@ -121,12 +121,15 @@ function mapLinks(f){
   // Si no entró, el link SAT le pasa `data-nofov` a la modal para que no ofrezca FOV.
   const sat = link('sat', 'SAT').replace('data-modo="sat"',
     'data-modo="sat"' + (f.fov_az ? '' : ' data-nofov="1"'));
-  // Resumen: pagina aparte con el mapa SAT, el FOV, la foto y todos los datos
+  // Ficha: pagina aparte con el mapa SAT, el FOV, la foto y todos los datos
   // del vuelo (URL compartible: aer_resumen.html?k=<vuelo>|<inicio>).
-  const res = '<a class="mlink" href="aer_resumen.html?k=' +
+  const ficha = '<a class="mlink" href="aer_resumen.html?k=' +
     encodeURIComponent(k) + '" target="_blank" rel="noopener"' +
     ' title="Ficha del vuelo">FICHA</a>';
-  return sat + (f.fov_az ? link('fov', 'FOV') : '') + res;
+  // Tres lugares fijos (SAT | FOV | FICHA): si el vuelo no entro al FOV queda
+  // el hueco, asi los botones siempre caen debajo de los mismos.
+  const fov = f.fov_az ? link('fov', 'FOV') : '<span class="mhueco"></span>';
+  return '<span class="mslots">' + sat + fov + ficha + '</span>';
 }
 
 // Modal de fotografía: se abre desde el link FOTO de la lista de vuelos.
