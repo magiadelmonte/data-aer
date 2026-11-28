@@ -67,17 +67,19 @@ function pintarDatos(d, f){
     ? (d.fov_in + (d.fov_out && d.fov_out !== d.fov_in ? ' – ' + d.fov_out : ''))
     : null;
 
+  // Matrícula con la bandera y el país en la misma fila.
+  const reg = d.registration || f.registration || null;
+  const matricula = [
+    reg ? '<span class="reg">' + esc2(reg) + '</span>' : null,
+    pais ? bandera(d.country || f.country) + esc2(pais) : null,
+  ].filter(Boolean).join(' ');
   document.getElementById('raeronave').innerHTML = bloque('Aeronave', [
-    fila('Matrícula', d.registration || f.registration || null),
+    fila('Matrícula', matricula || null),
     fila('Modelo', modelo),
     fila('Categoría', d.category_label || d.class_label || d.ac_type_label || null),
     fila('Motor', motor),
-    fila('País', pais ? bandera(d.country || f.country) + esc2(pais) : null),
   ]);
   document.getElementById('rvuelo').innerHTML = bloque('Vuelo', [
-    fila('Inicio', fechaHora(d.ts_start_iso || f.ts_start_iso)),
-    fila('Fin', (d.ts_end_iso || f.ts_end_iso)
-      ? fechaHora(d.ts_end_iso || f.ts_end_iso) : 'en vuelo'),
     fila('Paso por FOV', paso),
     fila('Distancia mínima', d.min_dist_km != null
       ? num(d.min_dist_km, 1) + ' km' : null),

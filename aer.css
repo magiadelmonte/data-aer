@@ -260,11 +260,13 @@ main.resumen { flex: 1 1 auto; min-height: 0; display: grid;
   padding: 10px 12px; }
 /* Grilla 2x2 con filas por contenido; si no entra en el alto disponible se
    escala entera (JS, `ajustarDatos`) para que se vea todo sin scroll. */
+/* Mitad izquierda: la foto (sin recuadro) ocupa todo el alto disponible;
+   mitad derecha: AERONAVE, RUTA y VUELO apilados. */
 .rfit { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px;
-  width: 100%; transform-origin: top center; }
+  width: 100%; min-height: 100%; transform-origin: top center; }
+.rcol2 { display: grid; align-content: start; gap: 8px; min-height: 0; }
 .rfoto { position: relative; min-width: 0; min-height: 90px;
-  border: 1px solid var(--borde); border-radius: 10px; overflow: hidden;
-  background: var(--fondo-canvas); }
+  overflow: hidden; background: transparent; }
 .rfoto img { position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: contain; display: block; }
 .rfoto .rplaceholder { position: absolute; inset: 0; display: flex;
