@@ -249,6 +249,75 @@ body.rresumen { display: flex; flex-direction: column; height: 100vh;
 .rvivo b { color: var(--acento); }
 .rpdf { font-size: 12px; }
 
+main.resumen { flex: 1 1 auto; min-height: 0; display: grid;
+  grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr);
+  gap: 10px; padding-bottom: 12px; max-width: none; width: 100%; margin: 0; }
+.rmapa, .rfov, .rdatos { position: relative; min-width: 0; min-height: 0;
+  background: var(--panel); border: 1px solid var(--borde);
+  border-radius: var(--radio); }
+.rmapa { grid-column: 1; grid-row: 1; overflow: hidden; }
+.rmapa #mmap { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mapa_print { display: none; }
+body.print .rmapa #mmap { display: none; }
+body.print .rmapa .mapa_print { display: block; position: absolute; inset: 0;
+  width: 100%; height: 100%; }
+.rpie { position: absolute; right: 8px; bottom: 5px; z-index: 2; font-size: 10px;
+  color: var(--tenue); background: rgba(var(--c5-rgb, 0, 7, 2), .7);
+  padding: 1px 6px; border-radius: 6px; }
+.rpie a { color: inherit; }
+.rcol { grid-column: 2; grid-row: 1; display: flex; flex-direction: column;
+  gap: 10px; min-height: 0; }
+.rfov { flex: 0 0 auto; padding: 8px; overflow: hidden; }
+#rfovbox #mfovbox { display: flex; align-items: center; justify-content: center;
+  position: relative; }
+#rfovbox #mfov { display: block; }
+#rfovbox.sinfov #mfovbox { display: none; }
+.rfovmsg { display: flex; min-height: 120px; align-items: center;
+  justify-content: center; font-size: .875rem; color: var(--tenue); }
+.rfovmsg[hidden] { display: none; }
+.rdatos { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 10px 12px; }
+.rfit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 16px; width: 100%; min-height: 100%; transform-origin: top center; }
+.rcol2 { display: grid; align-content: start; gap: 6px; min-height: 0; min-width: 0; }
+.rfoto { position: relative; min-width: 0; min-height: 90px;
+  overflow: hidden; background: transparent; align-self: stretch; }
+.rfoto img { position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain; object-position: center top; display: block; }
+.rfoto .rplaceholder { position: absolute; inset: 0; display: flex;
+  align-items: center; justify-content: center; font-size: 13px;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--tenue); }
+.rbloque { min-width: 0; min-height: 0; }
+.rbloque h2 { margin: 0 0 2px; padding-bottom: 1px;
+  border-bottom: 1px solid var(--borde); color: var(--blanco);
+  font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+table.rtabla { font-size: 12.5px; line-height: 1.22; }
+table.rtabla th, table.rtabla td { padding: 1px 0; border: 0;
+  white-space: normal; vertical-align: top; }
+table.rtabla th { width: 46%; padding-right: 8px; color: var(--tenue); font-weight: 400; }
+table.rtabla td { color: var(--blanco); }
+table.rtabla .reg { font-weight: 600; }
+table.rtabla .rhora { color: var(--blanco); font-weight: 700;
+  font-variant-numeric: tabular-nums; }
+#rmensaje { position: fixed; inset: 0; z-index: 50; display: flex;
+  align-items: center; justify-content: center; padding: 24px;
+  background: rgba(var(--c5-rgb, 0, 7, 2), .85); color: var(--txt);
+  font-size: 1rem; text-align: center; }
+#rmensaje[hidden] { display: none; }
+@media screen and (max-width: 900px) {
+  body.rresumen { height: auto; overflow: auto; }
+  main.resumen { height: auto; grid-template-columns: 1fr; }
+  .rmapa { min-height: 60vh; }
+  .rcol { grid-column: 1; }
+  .rfit { grid-template-columns: 1fr; }
+  .rfoto { min-height: 200px; }
+}
+@media (max-height: 820px) {
+  .rdatos { padding: 8px 10px; }
+  .rfit { gap: 6px 14px; }
+  table.rtabla { font-size: 11.5px; line-height: 1.28; }
+  .rbloque h2 { font-size: 11px; margin-bottom: 3px; }
+  .rfoto { min-height: 76px; }
+}
 /* ---- Impresion / Guardar PDF ----
    Una sola pagina A4 apaisada: se fuerza el layout de escritorio (la version
    mobile es solo para pantalla), todo relativo a la hoja y sin los botones. El
@@ -257,23 +326,26 @@ body.rresumen { display: flex; flex-direction: column; height: 100vh;
   @page { size: A4 landscape; margin: 0; }
   html, body { width: 100%; height: 100%; margin: 0;
     -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body.rresumen { width: 100%; height: 100%; padding: 0 10px; overflow: hidden; }
+  body.rresumen { width: 100%; height: 100%; padding: 0 10px; overflow: hidden;
+    display: flex; flex-direction: column; }
   .rhead_acc { display: none !important; }
-  .rhead { margin: 0 0 4px; min-height: 46px; padding: 0 10px;
+  .rhead { flex: 0 0 auto; margin: 0 0 4px; min-height: 46px; padding: 0 10px;
     justify-content: center; }
   .rhead h1 { text-align: center; }
-  main.resumen { display: grid; grid-template-columns: 1fr 1fr;
+  main.resumen { flex: 1 1 auto; min-height: 0; display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr); gap: 8px; padding-bottom: 6px;
-    height: auto; max-width: none; width: 100%; margin: 0; }
-  .rmapa { grid-column: 1; grid-row: 1; min-height: 0; border-radius: 8px; }
+    max-width: none; width: 100%; margin: 0; }
+  .rmapa { grid-column: 1; grid-row: 1; min-width: 0; min-height: 0;
+    border-radius: 8px; }
   .rcol { grid-column: 2; grid-row: 1; display: flex; flex-direction: column;
-    gap: 8px; min-height: 0; }
-  .rfov { flex: 0 0 auto; padding: 6px; border-radius: 8px; }
-  .rdatos { flex: 1 1 auto; min-height: 0; display: block; overflow: hidden;
-    padding: 8px; border-radius: 8px; }
-  .rfit { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px;
-    min-height: 0; }
-  .rcol2 { min-height: 0; }
+    gap: 8px; min-width: 0; min-height: 0; }
+  .rfov { flex: 0 0 auto; min-width: 0; padding: 6px; border-radius: 8px; }
+  .rdatos { flex: 1 1 auto; min-width: 0; min-height: 0; display: block;
+    overflow: hidden; padding: 8px; border-radius: 8px; }
+  .rfit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 12px; min-height: 0; }
+  .rcol2 { min-width: 0; min-height: 0; }
   .rmapa #mmap { display: none !important; }
   .rmapa .mapa_print { display: block; position: absolute; inset: 0;
     width: 100%; height: 100%; }
