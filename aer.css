@@ -56,6 +56,8 @@ main { max-width: 1120px; margin: 0 auto; }
 .day.open > .day-title.toggle::after { content: '\25BE'; }
 .day:not(.open) > .day-title { border-bottom: 0; }
 .day-body { display: none; }
+/* En ventanas angostas la tabla no se corta: se desplaza dentro de su panel. */
+.day.open > .day-body { overflow-x: auto; }
 .day.open > .day-body { display: block; }
 .day-title.toggle:focus-visible { outline: 1px solid var(--acento); outline-offset: -3px; }
 .day.live { border-color: var(--borde); }
@@ -67,7 +69,7 @@ main { max-width: 1120px; margin: 0 auto; }
   100% { box-shadow: 0 0 0 0 rgba(var(--c2-rgb, 116, 142, 64), 0); }
 }
 table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.5; }
-th, td { padding: 6px 12px; text-align: left; white-space: nowrap; }
+th, td { padding: 6px 9px; text-align: left; white-space: nowrap; }
 thead th { color: var(--tenue); font-size: 11px; font-weight: 400; letter-spacing: .09em; text-transform: uppercase; border-bottom: 1px solid var(--borde-suave); }
 tbody td { border-bottom: 1px solid var(--borde-suave); }
 /* Todas las filas con el mismo fondo; el resaltado es solo el hover. */
@@ -111,8 +113,8 @@ td .reg { color: var(--blanco); font-weight: 600; letter-spacing: .02em; }
 td .tipo { color: var(--tenue); }
 .mlink + .mlink { margin-left: 6px; }
 /* Columna Registro: tres lugares fijos (SAT | FOV | FICHA). */
-.mapas .mslots { display: inline-grid; grid-template-columns: repeat(3, 56px);
-  gap: 6px; align-items: center; }
+.mapas .mslots { display: inline-grid; grid-template-columns: repeat(3, 54px);
+  gap: 6px; align-items: center; width: max-content; }
 .mapas .mslots .mlink { margin-left: 0; text-align: center; }
 .mapas .mslots .mhueco { display: block; }
 /* ---- Modal de trayectoria ---- */
