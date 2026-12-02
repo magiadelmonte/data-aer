@@ -201,6 +201,12 @@ td .tipo { color: var(--tenue); }
   -webkit-mask-position: center; mask-position: center; }
 footer { max-width: 1120px; margin: 8px auto 0; text-align: center; font-size: 11px; color: var(--tenue); letter-spacing: .04em; }
 footer a { color: var(--acento); }
+/* Ventanas angostas: la tabla entra sin cortar la columna Registro. */
+@media screen and (max-width: 1190px) {
+  th, td { padding: 6px 5px; font-size: 12px; }
+  .thumb { height: 2.2em; }
+  .mapas .mslots { grid-template-columns: repeat(3, 50px); gap: 4px; }
+}
 @media (max-width: 640px) {
   header h1 { letter-spacing: .08em; }
   header { padding-left: 112px; padding-right: 96px; }
